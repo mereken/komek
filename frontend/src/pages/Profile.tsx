@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, Mode } from '../api';
 import { useAuth } from '../AuthContext';
+import { useNotif } from '../NotifContext';
 import { formatPhone, pointsText } from '../format';
 import Avatar from '../components/Avatar';
 import Segmented from '../components/Segmented';
@@ -17,6 +18,7 @@ function RatingChip({ label, rating, count }: { label: string; rating: number | 
 
 export default function Profile() {
   const { user, updateUser, signOut } = useAuth();
+  const { summary } = useNotif();
   const [error, setError] = useState('');
 
   // The sign-in response has no ratings, so refresh the profile when the screen opens.
@@ -57,11 +59,12 @@ export default function Profile() {
         </Link>
       )}
 
-      <Link to="/wallet" className="wallet-link">
+      <Link to="/wallet" className={'wallet-link' + (summary.profile > 0 ? ' is-fresh' : '')}>
         <div>
           <span className="k">Кошелёк</span>
           <b>{pointsText(user.balance)}</b>
         </div>
+        {summary.profile > 0 && <span className="news-pill">Новых операций: {summary.profile}</span>}
         <span className="chev">›</span>
       </Link>
 
@@ -75,7 +78,10 @@ export default function Profile() {
 
       <div className="menu">
         <Link to="/profile/edit"><span>Редактировать профиль</span><span className="chev">›</span></Link>
-        <Link to="/wallet"><span>Кошелёк и банковская карта</span><span className="chev">›</span></Link>
+        <Link to="/wallet">
+          <span>Кошелёк и банковская карта{summary.profile > 0 && <span className="fresh-dot menu-dot" aria-label="Есть новое" />}</span>
+          <span className="chev">›</span>
+        </Link>
         {user.admin && <Link to="/admin"><span>Админ-панель</span><span className="chev">›</span></Link>}
       </div>
 

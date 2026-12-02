@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, Scope, WorkItem } from '../api';
 import { ratingReminder, routeText, workBadge } from '../format';
 import { useLoad } from '../hooks';
+import { useNotif } from '../NotifContext';
 import EmptyState from '../components/EmptyState';
 import Segmented from '../components/Segmented';
 import ListSkeleton from '../components/Skeleton';
@@ -21,7 +22,8 @@ function Card({ item }: { item: WorkItem }) {
         t.changedSinceResponse ? { text: 'Заказ изменён', tone: 'orange' }
           : (!item.response ? ratingReminder(t, false) : null) ?? workBadge(item)
       }
-      fresh={t.updates > 0}
+      fresh={t.updates > 0 || (!item.response && !!ratingReminder(t, false))}
+      news={t.news}
       chevron
     />
   );
@@ -30,6 +32,8 @@ function Card({ item }: { item: WorkItem }) {
 export default function Tasks() {
   const [scope, setScope] = useState<Scope>('active');
   const { data, loading, error } = useLoad(() => api.work(scope), [scope]);
+  const { summary, refresh } = useNotif();
+  useEffect(() => { refresh(); }, [refresh]); // update the numbers when this screen opens
 
   const inWork = data?.filter((i) => !i.response) ?? [];
   const responses = data?.filter((i) => i.response) ?? [];
@@ -38,7 +42,10 @@ export default function Tasks() {
     <>
       <h1 className="title">Задания</h1>
       <Segmented<Scope>
-        options={[{ value: 'active', label: 'Активные' }, { value: 'history', label: 'История' }]}
+        options={[
+          { value: 'active', label: 'Активные', badge: summary.tasksActive },
+          { value: 'history', label: 'История', badge: summary.tasksHistory },
+        ]}
         value={scope}
         onChange={setScope}
       />

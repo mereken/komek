@@ -13,12 +13,13 @@ interface Props {
   category?: Category;
   badge?: BadgeInfo;
   chevron?: boolean;
-  fresh?: boolean; // there is news about this order the user has not seen
+  fresh?: boolean; // there is news about this order (or a rating to give): the card is highlighted
+  news?: string | null; // what exactly is new
 }
 
-export default function TaskCard({ to, title, meta, place, price, category, badge, chevron, fresh }: Props) {
+export default function TaskCard({ to, title, meta, place, price, category, badge, chevron, fresh, news }: Props) {
   return (
-    <Link to={to} className={'tcard' + (category ? ' has-ico' : '')}>
+    <Link to={to} className={'tcard' + (category ? ' has-ico' : '') + (fresh ? ' is-fresh' : '')}>
       {category && <span className="tcard-ico"><CategoryIcon category={category} /></span>}
       <div className="tcard-top">
         <b>{fresh && <span className="fresh-dot" title="Есть новое" />}{title}</b>
@@ -26,6 +27,7 @@ export default function TaskCard({ to, title, meta, place, price, category, badg
       </div>
       {place && <div className="tcard-place">{place}</div>}
       <div className="tcard-meta">{meta}</div>
+      {news && <div className="tcard-news">{news}</div>}
       {badge && <Badge {...badge} />}
       {chevron && <span className="chev">›</span>}
     </Link>

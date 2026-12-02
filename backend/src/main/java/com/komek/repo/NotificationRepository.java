@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
@@ -16,6 +17,12 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     long countByUserIdAndAreaAndReadAtIsNull(Long userId, String area);
 
     long countByUserIdAndReadAtIsNull(Long userId);
+
+    /** Unread news about an order, not counting the wallet ones (those are read in the wallet). */
+    long countByUserIdAndTaskIdAndAreaNotAndReadAtIsNull(Long userId, Long taskId, String area);
+
+    Optional<Notification> findFirstByUserIdAndTaskIdAndAreaNotAndReadAtIsNullOrderByIdDesc(
+            Long userId, Long taskId, String area);
 
     long countByUserIdAndTaskIdAndReadAtIsNull(Long userId, Long taskId);
 

@@ -116,6 +116,7 @@ function RunnerHome() {
               : t.myPrice != null ? { text: `Вы откликнулись · ${money(t.myPrice)}`, tone: 'yellow' } : undefined
           }
           fresh={t.updates > 0}
+          news={t.news}
         />
       ))}
     </>

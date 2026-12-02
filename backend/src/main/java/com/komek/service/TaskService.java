@@ -452,7 +452,8 @@ public class TaskService {
                 t.getStatus(), t.getCreatedAt(), owner, requester, runner,
                 responses.countByTaskId(t.getId()), myPrice, t.getRating(), t.getRequesterRating(),
                 awaiting, payments.percent(), commission, t.getReward() - commission, payment,
-                changed, t.getLastChange(), t.getEditedAt(), notifications.unreadForTask(viewerId, t.getId()));
+                changed, t.getLastChange(), t.getEditedAt(), notifications.unreadForTask(viewerId, t.getId()),
+                notifications.latestNews(viewerId, t.getId()));
     }
 
     /** asRequester: show the rating this person got as a requester (otherwise the one they got as a runner). */

@@ -49,6 +49,12 @@ public class WalletService {
 
     @Transactional(readOnly = true)
     public WalletDto wallet(Long uid) {
+        return wallet(uid, List.of());
+    }
+
+    /** freshTaskIds = orders with money news the user had not seen yet (highlighted in the history). */
+    @Transactional(readOnly = true)
+    public WalletDto wallet(Long uid, List<Long> freshTaskIds) {
         User u = users.findById(uid).orElseThrow(WalletService::noUser);
         List<TxDto> history = txs.findTop50ByUserIdOrderByIdDesc(uid).stream()
                 .map(t -> new TxDto(t.getId(), t.getType(), t.getAmount(), t.getBalanceAfter(),
@@ -56,7 +62,7 @@ public class WalletService {
                 .toList();
         long earned = txs.sumOwn(uid, TxType.PAYOUT);
         CardDto card = u.hasCard() ? new CardDto(u.getCardBrand(), u.getCardLast4(), u.getCardHolder(), u.getCardExpiry()) : null;
-        return new WalletDto(u.getBalance(), earned, commissionPercent, testMode, card, history);
+        return new WalletDto(u.getBalance(), earned, commissionPercent, testMode, card, history, freshTaskIds);
     }
 
     // ---------------------------------------------------------------------- card

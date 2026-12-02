@@ -220,10 +220,14 @@ export default function Wallet() {
       <div className="section strong">История</div>
       {w.transactions.length === 0 && <div className="empty">Пока нет операций.</div>}
       {w.transactions.map((t: Tx) => (
-        <div className="tx" key={t.id}>
+        <div className={'tx' + (t.taskId != null && t.amount > 0 && w.freshTaskIds.includes(t.taskId) ? ' fresh' : '')} key={t.id}>
           <div className={'tx-ico ' + (t.amount >= 0 ? 'pos' : 'neg')}>{TX_ICON[t.type]}</div>
           <div className="tx-main">
-            <b>{t.advance ? 'Аванс на расходы' : TX_TITLE[t.type]}{t.advance && <span className="adv-tag">не доход</span>}</b>
+            <b>
+              {t.advance ? 'Аванс на расходы' : TX_TITLE[t.type]}
+              {t.advance && <span className="adv-tag">не доход</span>}
+              {t.taskId != null && t.amount > 0 && w.freshTaskIds.includes(t.taskId) && <span className="new-tag">новое</span>}
+            </b>
             <div className="m">
               {t.note ?? ''}
               {t.taskId && <> · <Link to={`/task/${t.taskId}`}>заказ №{t.taskId}</Link></>}

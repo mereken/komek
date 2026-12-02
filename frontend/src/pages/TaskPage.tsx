@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, Task } from '../api';
 import { useAuth } from '../AuthContext';
 import { isPaid, money, taskBadge, taskWhen } from '../format';
 import { useLoad } from '../hooks';
+import { useNotif } from '../NotifContext';
 import BackButton from '../components/BackButton';
 import Badge from '../components/Badge';
 import InfoBox from '../components/InfoBox';
@@ -15,6 +16,9 @@ import PersonRow from '../components/PersonRow';
 export default function TaskPage() {
   const id = Number(useParams().id);
   const { data, loading, error, setData } = useLoad(() => api.task(id), [id]);
+  const { refresh } = useNotif();
+  // opening an order marks its news as read on the server: update the +N marks
+  useEffect(() => { if (data) refresh(); }, [data?.id, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading && !data) return <div className="empty">Загрузка…</div>;
   if (!data) {

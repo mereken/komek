@@ -97,6 +97,7 @@ export interface Task {
   lastChange: string | null; // what was changed in the last edit
   editedAt: string | null;
   updates: number; // news about this order I have not seen yet
+  news: string | null; // text of the latest unseen news about this order
 }
 
 export interface Offer {
@@ -172,6 +173,7 @@ export interface Wallet {
   testMode: boolean;
   card: Card | null;
   transactions: Tx[];
+  freshTaskIds: number[]; // orders whose money news were new at this visit
 }
 
 export interface Place {
@@ -187,6 +189,7 @@ export interface AppNotification {
   id: number;
   kind: string;
   area: 'ORDERS' | 'TASKS' | 'PROFILE';
+  section: 'active' | 'history' | 'wallet'; // where the order is now
   taskId: number | null;
   text: string;
   createdAt: string;
@@ -198,6 +201,10 @@ export interface NotifSummary {
   tasks: number;
   profile: number;
   unread: number;
+  ordersActive: number; // the same numbers split by the "Активные / История" lists
+  ordersHistory: number;
+  tasksActive: number;
+  tasksHistory: number;
 }
 
 // ---- admin panel

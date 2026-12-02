@@ -31,6 +31,24 @@ function almatyLocal(plusMinutes = 0): string {
 
 const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
+/** Length of the window in minutes. An earlier "to" than "from" means the window ends the next day (23:00 → 01:20). */
+const windowMinutes = (from: string, to: string) => (toMinutes(to) - toMinutes(from) + 1440) % 1440;
+
+/** "2026-12-01" + 1 day = "2026-12-02" */
+function addDay(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+const dayMonth = (date: string) => `${date.slice(8, 10)}.${date.slice(5, 7)}`;
+
+function durationText(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return [h ? `${h} ч` : '', m ? `${m} мин` : ''].filter(Boolean).join(' ');
+}
+
 type When = 'BY' | 'WINDOW';
 type Errors = Partial<Record<'category' | 'from' | 'where' | 'when' | 'price' | 'budget', string>>;
 
@@ -115,6 +133,10 @@ export default function NewOrder() {
     }
   }
 
+  // "23:00 – 01:20": the end is on the next day, the date of the end follows automatically
+  const spansMidnight = !!winFrom && !!winTo && toMinutes(winTo) < toMinutes(winFrom);
+  const winEndDate = spansMidnight && winDate ? addDay(winDate) : winDate;
+
   const cfg = category ? CATEGORY_CONFIG[category] : null;
   const twoActive = !!cfg && (cfg.twoRequired || twoAddr);
   const budgetActive = !!cfg && (cfg.budget === 'required' || (cfg.budget === 'optional' && needBudget));
@@ -138,8 +160,10 @@ export default function NewOrder() {
       e.when = 'Укажите дату и время начала и конца';
     } else if (`${winDate}T${winFrom}` < almatyLocal(MIN_LEAD_MINUTES)) {
       e.when = `Начало — не раньше чем через ${MIN_LEAD_MINUTES} минут`;
-    } else if (toMinutes(winTo) - toMinutes(winFrom) < MIN_WINDOW_MINUTES) {
-      e.when = `Конец должен быть позже начала минимум на ${MIN_WINDOW_MINUTES} минут`;
+    } else if (windowMinutes(winFrom, winTo) === 0) {
+      e.when = 'Начало и конец не должны совпадать';
+    } else if (windowMinutes(winFrom, winTo) < MIN_WINDOW_MINUTES) {
+      e.when = `Промежуток должен быть не короче ${MIN_WINDOW_MINUTES} минут`;
     }
 
     if (!price || Number(price) < 100) e.price = 'Минимальная цена — 100 ₸';
@@ -164,7 +188,7 @@ export default function NewOrder() {
       location: location.trim(),
       locationDetails: stringifyDetails(locD),
       startAt: isWindow ? `${winDate}T${winFrom}` : null,
-      deadline: isWindow ? `${winDate}T${winTo}` : deadline,
+      deadline: isWindow ? `${winEndDate}T${winTo}` : deadline,
       description,
       reward: Number(price),
       budget: budgetActive ? Number(budget) : 0,
@@ -283,6 +307,14 @@ export default function NewOrder() {
                 <input type="time" value={winTo} className={errors.when ? 'invalid' : ''} onChange={(e) => setWinTo(e.target.value)} />
               </label>
             </div>
+          </div>
+        )}
+        {whenMode === 'WINDOW' && winDate && winFrom && winTo && windowMinutes(winFrom, winTo) > 0 && (
+          <div className="window-sum">
+            {dayMonth(winDate)} {winFrom} → {dayMonth(winEndDate)} {winTo}
+            <small>
+              {spansMidnight ? 'Закончится на следующий день. ' : ''}Длительность: {durationText(windowMinutes(winFrom, winTo))}
+            </small>
           </div>
         )}
         <span className="hint">

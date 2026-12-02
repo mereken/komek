@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/wallet")
 public class WalletController {
@@ -24,8 +26,10 @@ public class WalletController {
 
     @GetMapping
     public WalletDto get(Authentication a) {
+        // remember which rows were new, then mark them as seen
+        List<Long> fresh = notifications.unreadWalletTaskIds(uid(a));
         notifications.markWalletRead(uid(a));
-        return wallet.wallet(uid(a));
+        return wallet.wallet(uid(a), fresh);
     }
 
     @PutMapping("/card")

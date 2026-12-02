@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { NotifProvider, useNotif } from '../NotifContext';
@@ -25,8 +26,9 @@ export default function AppLayout() {
 
 function Layout() {
   const { user } = useAuth();
-  const { summary } = useNotif();
+  const { summary, refresh } = useNotif();
   const { pathname } = useLocation();
+  useEffect(() => { refresh(); }, [pathname, refresh]); // the numbers follow the user between screens
   const runner = user?.mode === 'RUNNER';
 
   const home = pathname.startsWith('/home') || pathname === '/new' || pathname.startsWith('/notifications');
