@@ -7,7 +7,16 @@ interface Ctx {
   refresh: () => void;
 }
 
-const EMPTY: NotifSummary = { orders: 0, tasks: 0, profile: 0, unread: 0 };
+const EMPTY: NotifSummary = {
+  orders: 0,
+  tasks: 0,
+  profile: 0,
+  unread: 0,
+  ordersActive: 0,
+  ordersHistory: 0,
+  tasksActive: 0,
+  tasksHistory: 0
+};
 const NotifCtx = createContext<Ctx>({ summary: EMPTY, refresh: () => {} });
 
 /** Numbers for the "+1" marks on the tab bar and the bell. Loaded when the app opens and about once a minute. */
